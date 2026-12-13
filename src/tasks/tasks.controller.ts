@@ -1,18 +1,37 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { TasksService } from './tasks.service.ts';
 // import { Task } from './task.model.ts'
 // Task is an interface, so it only exists during TypeScript compilation—not at runtime. 
 // The compiler error indicates it should be imported as a type. I changed the import in tasks.controller.ts to:
-import type { Task } from './task.model.ts';
+import type { Task, TaskStatus } from './task.model.ts';
+import { CreateTaskDto } from './dto/create-task.dto.ts';
+import { GetTasksFilterDto } from './dto/get-tasks-filter.dto.ts';
 
 @Controller('tasks')
 export class TasksController {
     // tasksService: TasksService -> public by default
     constructor(private tasksService: TasksService){}
 
+    //http://localhost:3000/tasks
+    // @Get()
+    // getAllTasks(): Task[]{
+    //     return this.tasksService.getAllTasks();
+    // }
+
     @Get()
-    getAllTasks(): Task[]{
-        return this.tasksService.getAllTasks();
+    getTasks(@Query() filterDto: GetTasksFilterDto): Task[]{
+        //if we have any filters defined, call tasksService.getTasksWithFilters
+        //otherwise, just get all tasks
+        if(Object.keys(filterDto).length){
+            return this.tasksService.getTasksWithFilter(filterDto);
+        }
+        else return this.tasksService.getAllTasks();
+    }
+
+    //http://localhost:3000/tasks/id
+    @Get(':id')
+    getTaskById(@Param('id') id: string): Task | undefined{
+        return this.tasksService.getTaskById(id);
     }
 
     // @Post()
@@ -20,13 +39,40 @@ export class TasksController {
     //     // console.log('body', body);
 
     // }
+    // @Post()
+    // createTask(
+    //     @Body('title') title: string,
+    //     @Body('description') description: string,
+    // ): Task{
+    //     // console.log('Title: ', title);
+    //     // console.log('Description: ', description);
+    //     return this.tasksService.createTask(title, description);
+    // }
     @Post()
     createTask(
-        @Body('title') title: string,
-        @Body('description') description: string,
+       @Body() createTaskDto: CreateTaskDto
     ): Task{
-        // console.log('Title: ', title);
-        // console.log('Description: ', description);
-        return this.tasksService.createTask(title, description);
+        return this.tasksService.createTask(createTaskDto);
+    }
+
+    @Delete(':id')
+    deleteTask(@Param('id') id: string): void{
+        return this.tasksService.deleteTask(id);
+    }
+
+    @Patch(':id/status')
+    updateTaskStatus(
+        @Param('id') id:string, 
+        @Body('status') status: TaskStatus
+    ): Task|undefined{
+        return this.tasksService.updateTaskStatus(id, status);
+    }
+
+    @Patch(':id/description')
+    updateTaskDescription(
+        @Param('id') id: string,
+        @Body('description') description: string
+    ) : Task | undefined{
+        return this.tasksService.updateTaskDescription(id, description);
     }
 }
