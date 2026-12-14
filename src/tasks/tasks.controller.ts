@@ -6,6 +6,7 @@ import { TasksService } from './tasks.service.ts';
 import type { Task, TaskStatus } from './task.model.ts';
 import { CreateTaskDto } from './dto/create-task.dto.ts';
 import { GetTasksFilterDto } from './dto/get-tasks-filter.dto.ts';
+import { UpdateTaskStatusDto } from './dto/update-task-status.dto.ts';
 
 @Controller('tasks')
 export class TasksController {
@@ -63,8 +64,9 @@ export class TasksController {
     @Patch(':id/status')
     updateTaskStatus(
         @Param('id') id:string, 
-        @Body('status') status: TaskStatus
-    ): Task|undefined{
+        @Body() updateTaskStatus: UpdateTaskStatusDto,
+    ): Task{
+        const {status} = updateTaskStatus;
         return this.tasksService.updateTaskStatus(id, status);
     }
 

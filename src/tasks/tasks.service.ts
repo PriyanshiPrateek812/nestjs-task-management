@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Task, TaskStatus } from './task.model.ts';
 import { v4 as uuid } from 'uuid';
 import { CreateTaskDto } from './dto/create-task.dto.ts';
@@ -14,6 +14,7 @@ export class TasksService {
     }
 
     getTasksWithFilter(filterDto: GetTasksFilterDto): Task[]{
+        //validate: status is a valid status and search param is not empty
         const {status, search} = filterDto;
 
         let tasks = this.getAllTasks();
@@ -32,8 +33,12 @@ export class TasksService {
     }
 
     //When task is not found, then it will return undefined.
-    getTaskById(id: string): Task | undefined{
-        return this.tasks.find((task)=> task.id===id);
+    getTaskById(id: string): Task{
+        //if found return task
+        // else return 404 error
+        const found = this.tasks.find((task)=> task.id===id);
+        if(!found) throw new NotFoundException(`The task with ID: ${id} not found!`); //bubbles up to all the places its used and throw a 404 HTTP Response
+        return found;
     }
 
     createTask(createTaskDto: CreateTaskDto): Task{
@@ -52,12 +57,15 @@ export class TasksService {
     }
 
     deleteTask(id: string): void{
-        this.tasks = this.tasks.filter((task)=>task.id!=id);
+        //Like here getTaskById returns an err in case ID is not found  
+        const found = this.getTaskById(id);
+        this.tasks = this.tasks.filter((task)=>task.id!=found.id);
     }
 
-    updateTaskStatus(id: string, status: TaskStatus): Task | undefined{
+    updateTaskStatus(id: string, status: TaskStatus): Task{
+        //Like here getTaskById returns an err in case ID is not found
         const task = this.getTaskById(id);
-        if(task===undefined) return undefined;
+        // if(task===undefined) return undefined;
         task.status = status;
         return task;
     }
