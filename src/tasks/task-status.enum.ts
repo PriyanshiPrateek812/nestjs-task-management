@@ -3,12 +3,12 @@
 // Therefore, after compilation interfaces are not preserved anymore.
 // Classes on the other hand are already supported by JS since ECMAScript 6 and therefore will be preserved.
 //Classes are useful when you want to create multiple instances of the same following a blueprint.(Also useful in case of methods)
-export interface Task{
-    id: string;
-    title: string;
-    description: string;
-    status: TaskStatus;
-}
+// export interface Task{
+//     id: string;
+//     title: string;
+//     description: string;
+//     status: TaskStatus;
+// }
 export enum TaskStatus{
     OPEN='OPEN',
     IN_PROGRESS='IN_PROGRESS',

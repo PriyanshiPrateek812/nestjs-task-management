@@ -1,0 +1,42 @@
+import { Injectable } from '@nestjs/common';
+import { DataSource, Repository } from 'typeorm';
+import { Task } from './task.entity.ts';
+import { CreateTaskDto } from './dto/create-task.dto.ts';
+import { TaskStatus } from './task-status.enum.ts';
+import { GetTasksFilterDto } from './dto/get-tasks-filter.dto.ts';
+
+
+@Injectable()
+export class TasksRepository extends Repository<Task> {
+  constructor(private dataSource: DataSource) {
+    super(Task, dataSource.createEntityManager());
+  }
+  async createTask(createTaskDto: CreateTaskDto): Promise<Task>{
+    const {title, description} = createTaskDto;    
+    const task = this.create({
+        title,
+        description,
+        status: TaskStatus.OPEN,
+    });
+
+    await this.save(task);
+    return task;
+  }
+  async getTasks(filterDto: GetTasksFilterDto): Promise<Task[]>{
+    const {status, search} = filterDto;
+    const query = this.createQueryBuilder('task'); //task is the table name on which it will work
+    if(status){
+    // :status {status: 'OPEN'}->:status acts as variable which takes its value from the object provided
+      // query.andWhere('task.status = :status', {status: 'OPEN'});
+      query.andWhere('task.status = :status', {status});
+    }
+    if(search){
+      query.andWhere(
+        '(LOWER(task.title) LIKE LOWER(:search) OR LOWER(task.description) LIKE LOWER(:search))',
+        { search: `%${search}%` }
+      )
+    }
+    const tasks = await query.getMany();
+    return tasks;
+  }
+}

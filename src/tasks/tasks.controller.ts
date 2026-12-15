@@ -3,78 +3,112 @@ import { TasksService } from './tasks.service.ts';
 // import { Task } from './task.model.ts'
 // Task is an interface, so it only exists during TypeScript compilation—not at runtime. 
 // The compiler error indicates it should be imported as a type. I changed the import in tasks.controller.ts to:
-import type { Task, TaskStatus } from './task.model.ts';
+import type { TaskStatus } from './task-status.enum.ts';
 import { CreateTaskDto } from './dto/create-task.dto.ts';
 import { GetTasksFilterDto } from './dto/get-tasks-filter.dto.ts';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto.ts';
+import { Task } from './task.entity.ts';
 
 @Controller('tasks')
-export class TasksController {
-    // tasksService: TasksService -> public by default
+// export class TasksController {
+//     // tasksService: TasksService -> public by default
+//     constructor(private tasksService: TasksService){}
+
+//     //http://localhost:3000/tasks
+//     // @Get()
+//     // getAllTasks(): Task[]{
+//     //     return this.tasksService.getAllTasks();
+//     // }
+
+//     @Get()
+//     getTasks(@Query() filterDto: GetTasksFilterDto): Task[]{
+//         //if we have any filters defined, call tasksService.getTasksWithFilters
+//         //otherwise, just get all tasks
+//         if(Object.keys(filterDto).length){
+//             return this.tasksService.getTasksWithFilter(filterDto);
+//         }
+//         else return this.tasksService.getAllTasks();
+//     }
+
+//     //http://localhost:3000/tasks/id
+//     @Get(':id')
+//     getTaskById(@Param('id') id: string): Task | undefined{
+//         return this.tasksService.getTaskById(id);
+//     }
+
+//     // @Post()
+//     // createTask(@Body() body): Task{
+//     //     // console.log('body', body);
+
+//     // }
+//     // @Post()
+//     // createTask(
+//     //     @Body('title') title: string,
+//     //     @Body('description') description: string,
+//     // ): Task{
+//     //     // console.log('Title: ', title);
+//     //     // console.log('Description: ', description);
+//     //     return this.tasksService.createTask(title, description);
+//     // }
+//     @Post()
+//     createTask(
+//        @Body() createTaskDto: CreateTaskDto
+//     ): Task{
+//         return this.tasksService.createTask(createTaskDto);
+//     }
+
+//     @Delete(':id')
+//     deleteTask(@Param('id') id: string): void{
+//         return this.tasksService.deleteTask(id);
+//     }
+
+//     @Patch(':id/status')
+//     updateTaskStatus(
+//         @Param('id') id:string, 
+//         @Body() updateTaskStatus: UpdateTaskStatusDto,
+//     ): Task{
+//         const {status} = updateTaskStatus;
+//         return this.tasksService.updateTaskStatus(id, status);
+//     }
+
+//     @Patch(':id/description')
+//     updateTaskDescription(
+//         @Param('id') id: string,
+//         @Body('description') description: string
+//     ) : Task | undefined{
+//         return this.tasksService.updateTaskDescription(id, description);
+//     }
+// }
+export class TasksController{
     constructor(private tasksService: TasksService){}
 
-    //http://localhost:3000/tasks
-    // @Get()
-    // getAllTasks(): Task[]{
-    //     return this.tasksService.getAllTasks();
-    // }
-
-    @Get()
-    getTasks(@Query() filterDto: GetTasksFilterDto): Task[]{
-        //if we have any filters defined, call tasksService.getTasksWithFilters
-        //otherwise, just get all tasks
-        if(Object.keys(filterDto).length){
-            return this.tasksService.getTasksWithFilter(filterDto);
-        }
-        else return this.tasksService.getAllTasks();
-    }
-
-    //http://localhost:3000/tasks/id
-    @Get(':id')
-    getTaskById(@Param('id') id: string): Task | undefined{
+    @Get('/:id')
+    getTaskById(@Param('id') id: string): Promise<Task>{
         return this.tasksService.getTaskById(id);
     }
 
-    // @Post()
-    // createTask(@Body() body): Task{
-    //     // console.log('body', body);
-
-    // }
-    // @Post()
-    // createTask(
-    //     @Body('title') title: string,
-    //     @Body('description') description: string,
-    // ): Task{
-    //     // console.log('Title: ', title);
-    //     // console.log('Description: ', description);
-    //     return this.tasksService.createTask(title, description);
-    // }
     @Post()
-    createTask(
-       @Body() createTaskDto: CreateTaskDto
-    ): Task{
+    createTask(@Body() createTaskDto: CreateTaskDto): Promise<Task>{
         return this.tasksService.createTask(createTaskDto);
     }
 
-    @Delete(':id')
-    deleteTask(@Param('id') id: string): void{
-        return this.tasksService.deleteTask(id);
+    @Delete('/:id')
+    deleteTask(@Param('id') id: string): Promise<void>{
+        return this.tasksService.deleteTaskById(id);
     }
 
     @Patch(':id/status')
     updateTaskStatus(
         @Param('id') id:string, 
         @Body() updateTaskStatus: UpdateTaskStatusDto,
-    ): Task{
+    ): Promise<Task>{
         const {status} = updateTaskStatus;
         return this.tasksService.updateTaskStatus(id, status);
     }
 
-    @Patch(':id/description')
-    updateTaskDescription(
-        @Param('id') id: string,
-        @Body('description') description: string
-    ) : Task | undefined{
-        return this.tasksService.updateTaskDescription(id, description);
+    @Get()
+    getTasks(@Query() filterDto: GetTasksFilterDto): Promise<Task[]>{
+        return this.tasksService.getTasks(filterDto);
     }
+
 }
