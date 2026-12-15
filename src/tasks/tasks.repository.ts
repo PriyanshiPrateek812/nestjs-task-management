@@ -26,7 +26,7 @@ export class TasksRepository extends Repository<Task> {
     const {status, search} = filterDto;
     const query = this.createQueryBuilder('task'); //task is the table name on which it will work
     if(status){
-    // :status {status: 'OPEN'}->:status acts as variable which takes its value from the object provided
+      // :status {status: 'OPEN'}->:status acts as variable which takes its value from the object provided
       // query.andWhere('task.status = :status', {status: 'OPEN'});
       query.andWhere('task.status = :status', {status});
     }
