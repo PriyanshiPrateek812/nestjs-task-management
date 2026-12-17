@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { TasksService } from './tasks.service.ts';
 // import { Task } from './task.model.ts'
 // Task is an interface, so it only exists during TypeScript compilation—not at runtime. 
@@ -8,8 +8,9 @@ import { CreateTaskDto } from './dto/create-task.dto.ts';
 import { GetTasksFilterDto } from './dto/get-tasks-filter.dto.ts';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto.ts';
 import { Task } from './task.entity.ts';
+import { AuthGuard } from '@nestjs/passport';
 
-@Controller('tasks')
+// @Controller('tasks')
 // export class TasksController {
 //     // tasksService: TasksService -> public by default
 //     constructor(private tasksService: TasksService){}
@@ -79,6 +80,8 @@ import { Task } from './task.entity.ts';
 //         return this.tasksService.updateTaskDescription(id, description);
 //     }
 // }
+@Controller('tasks')
+@UseGuards(AuthGuard()) //Guards the tasks, so that users who are not logged in, cant do CRUD operations on the tasks
 export class TasksController{
     constructor(private tasksService: TasksService){}
 
