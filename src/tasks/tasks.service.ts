@@ -4,6 +4,7 @@ import { CreateTaskDto } from './dto/create-task.dto.ts';
 import { GetTasksFilterDto } from './dto/get-tasks-filter.dto.ts';
 import { TasksRepository } from './tasks.repository.ts';
 import { Task } from './task.entity.ts';
+import { User } from '../auth/user.entity.ts';
 
 // @Injectable()
 // export class TasksService {
@@ -94,9 +95,9 @@ export class TasksService{
         return found;
     }
 
-    createTask(createTaskDto: CreateTaskDto): Promise<Task>{
+    createTask(createTaskDto: CreateTaskDto, user: User): Promise<Task>{
         //not making async as no await is present here
-        return this.tasksRepository.createTask(createTaskDto);
+        return this.tasksRepository.createTask(createTaskDto, user);
     }
 
     async deleteTaskById(id: string): Promise<void>{
@@ -115,7 +116,10 @@ export class TasksService{
         return task;
     }
 
-    getTasks(filterDto: GetTasksFilterDto): Promise<Task[]>{
-        return this.tasksRepository.getTasks(filterDto);
+    getTasks(
+        filterDto: GetTasksFilterDto,
+        user: User
+    ): Promise<Task[]>{
+        return this.tasksRepository.getTasks(filterDto, user);
     }
 }

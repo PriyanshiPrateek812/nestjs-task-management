@@ -9,6 +9,8 @@ import { GetTasksFilterDto } from './dto/get-tasks-filter.dto.ts';
 import { UpdateTaskStatusDto } from './dto/update-task-status.dto.ts';
 import { Task } from './task.entity.ts';
 import { AuthGuard } from '@nestjs/passport';
+import { GetUser } from '../auth/get-user.decorator.ts';
+import { User } from '../auth/user.entity.ts';
 
 // @Controller('tasks')
 // export class TasksController {
@@ -91,8 +93,11 @@ export class TasksController{
     }
 
     @Post()
-    createTask(@Body() createTaskDto: CreateTaskDto): Promise<Task>{
-        return this.tasksService.createTask(createTaskDto);
+    createTask(
+        @Body() createTaskDto: CreateTaskDto,
+        @GetUser() user: User,
+    ): Promise<Task>{
+        return this.tasksService.createTask(createTaskDto, user);
     }
 
     @Delete('/:id')
@@ -110,8 +115,11 @@ export class TasksController{
     }
 
     @Get()
-    getTasks(@Query() filterDto: GetTasksFilterDto): Promise<Task[]>{
-        return this.tasksService.getTasks(filterDto);
+    getTasks(
+        @Query() filterDto: GetTasksFilterDto,
+        @GetUser() user: User,
+    ): Promise<Task[]>{
+        return this.tasksService.getTasks(filterDto, user);
     }
 
 }
