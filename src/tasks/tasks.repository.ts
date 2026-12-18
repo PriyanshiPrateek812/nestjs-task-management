@@ -4,6 +4,7 @@ import { Task } from './task.entity.ts';
 import { CreateTaskDto } from './dto/create-task.dto.ts';
 import { TaskStatus } from './task-status.enum.ts';
 import { GetTasksFilterDto } from './dto/get-tasks-filter.dto.ts';
+import { User } from '../auth/user.entity.ts';
 
 
 @Injectable()
@@ -11,20 +12,27 @@ export class TasksRepository extends Repository<Task> {
   constructor(private dataSource: DataSource) {
     super(Task, dataSource.createEntityManager());
   }
-  async createTask(createTaskDto: CreateTaskDto): Promise<Task>{
+  async createTask(createTaskDto: CreateTaskDto, user: User): Promise<Task>{
     const {title, description} = createTaskDto;    
     const task = this.create({
         title,
         description,
         status: TaskStatus.OPEN,
+        user,
     });
 
     await this.save(task);
     return task;
   }
-  async getTasks(filterDto: GetTasksFilterDto): Promise<Task[]>{
+  async getTasks(
+    filterDto: GetTasksFilterDto,
+    user: User
+  ): Promise<Task[]>{
     const {status, search} = filterDto;
+    
     const query = this.createQueryBuilder('task'); //task is the table name on which it will work
+    query.where({ user });
+
     if(status){
       // :status {status: 'OPEN'}->:status acts as variable which takes its value from the object provided
       // query.andWhere('task.status = :status', {status: 'OPEN'});
