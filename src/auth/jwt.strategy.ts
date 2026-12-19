@@ -4,11 +4,15 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { UserRepository } from "./user.repository.ts";
 import { User } from "./user.entity.ts";
 import { JwtPayload } from "./jwt-payload.interface.ts";
+import { ConfigService } from "@nestjs/config";
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy){
-    constructor(private readonly userRepository: UserRepository){
+    constructor(
+        private readonly userRepository: UserRepository,
+        private readonly configService: ConfigService,
+    ){
         super({
-            secretOrKey: 'topSecret51',
+            secretOrKey: configService.getOrThrow<string>('JWT_SECRET'),
             jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
         })
     }
