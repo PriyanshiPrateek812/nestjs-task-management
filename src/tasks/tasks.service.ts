@@ -87,8 +87,10 @@ export class TasksService{
     ) {}
 
     //interacting with DB is always a asyn operation
-    async getTaskById(id: string): Promise<Task>{
-        const found = await this.tasksRepository.findOne({ where: { id } });
+    async getTaskById(id: string, user: User): Promise<Task>{
+        const found = await this.tasksRepository.findOne({
+            where: { id, user: { id: user.id } },
+        });
         if(!found){
             throw new NotFoundException(`Task with ID: ${id} not found`);
         }
@@ -100,16 +102,16 @@ export class TasksService{
         return this.tasksRepository.createTask(createTaskDto, user);
     }
 
-    async deleteTaskById(id: string): Promise<void>{
+    async deleteTaskById(id: string, user: User): Promise<void>{
         //using delete instead of remove to reduce the overload
-        const result = await this.tasksRepository.delete(id);
+        const result = await this.tasksRepository.delete({id, user});
         if(result.affected===0){
             throw new NotFoundException(`Task with ID: ${id} is not found`);
         }
     }   
 
-    async updateTaskStatus(id: string, status: TaskStatus): Promise<Task>{
-        const task = await this.getTaskById(id);
+    async updateTaskStatus(id: string, status: TaskStatus, user: User): Promise<Task>{
+        const task = await this.getTaskById(id, user);
         task.status = status;
         await this.tasksRepository.save(task);
 
