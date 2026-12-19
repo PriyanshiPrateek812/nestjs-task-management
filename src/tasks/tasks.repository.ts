@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { DataSource, Repository } from 'typeorm';
 import { Task } from './task.entity.ts';
 import { CreateTaskDto } from './dto/create-task.dto.ts';
@@ -9,6 +9,7 @@ import { User } from '../auth/user.entity.ts';
 
 @Injectable()
 export class TasksRepository extends Repository<Task> {
+  private logger = new Logger('TasksRepository', {timestamp: true});
   constructor(private dataSource: DataSource) {
     super(Task, dataSource.createEntityManager());
   }
@@ -37,6 +38,7 @@ export class TasksRepository extends Repository<Task> {
       // :status {status: 'OPEN'}->:status acts as variable which takes its value from the object provided
       // query.andWhere('task.status = :status', {status: 'OPEN'});
       query.andWhere('task.status = :status', {status});
+      //query.andWhere('task.statusANDSTATUS = :status', {status}); ->throws an err
     }
     if(search){
       query.andWhere(
@@ -44,7 +46,16 @@ export class TasksRepository extends Repository<Task> {
         { search: `%${search}%` }
       )
     }
-    const tasks = await query.getMany();
-    return tasks;
+    try{
+      const tasks = await query.getMany();
+      return tasks;
+    }
+    catch(error){
+      this.logger.error(
+        `Failed to get takss for user "${user.username}". Filters: ${JSON.stringify(filterDto)}`,
+        // error.stack,
+      );
+      throw new InternalServerErrorException();
+    }
   }
 }
